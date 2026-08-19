@@ -51,8 +51,11 @@ export async function validateTransfer(
     if (!destination.isWritable) throw new Error('destination not writable');
     if (destination.isSigner) throw new Error('destination is signer');
 
-    // Check that the owner of the source account is valid and has signed
-    if (!owner.pubkey.equals(transaction.signatures[1].publicKey)) throw new Error('owner missing signature');
+    // Check that the owner of the source account is valid and has signed.
+    const ownerSignature = transaction.signatures.find(
+        (signature) => signature.publicKey.equals(owner.pubkey) && signature.signature !== null
+    );
+    if (!ownerSignature) throw new Error('owner missing signature');
     if (owner.isWritable) throw new Error('owner is writable');
     if (!owner.isSigner) throw new Error('owner not signer');
 
